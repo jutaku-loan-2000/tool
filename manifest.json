@@ -1,0 +1,15 @@
+{
+  "name": "返すか、待つか",
+  "short_name": "返すか待つか",
+  "description": "住宅ローン控除を計算に入れた繰り上げ返済シミュレーター",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F7F6",
+  "theme_color": "#0F6E5C",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
