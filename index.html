@@ -433,20 +433,20 @@ footer strong{color:var(--muted)}
     <div class="grid">
       <div class="field">
         <label for="bal">今のローン残高</label>
-        <div class="inputrow"><input id="bal" type="number" step="1" value="21613763"><span class="unit">円</span></div>
+        <div class="inputrow"><input id="bal" type="number" step="1" value="" placeholder="例 21000000"><span class="unit">円</span></div>
       </div>
       <div class="field">
         <label for="rate">今の金利（年）</label>
-        <div class="inputrow"><input id="rate" type="number" step="0.01" value="1.10"><span class="unit">％</span></div>
+        <div class="inputrow"><input id="rate" type="number" step="0.01" value="" placeholder="例 1.10"><span class="unit">％</span></div>
       </div>
       <div class="field">
         <label for="pay">毎月の返済額</label>
-        <div class="inputrow"><input id="pay" type="number" step="1" value="69534"><span class="unit">円</span></div>
+        <div class="inputrow"><input id="pay" type="number" step="1" value="" placeholder="例 69534"><span class="unit">円</span></div>
       </div>
       <div class="field">
         <label for="ded">住宅ローン控除の割合</label>
-        <div class="inputrow"><select id="ded">
-          <option value="1.0" selected>1.0％（2021年までに入居）</option>
+        <div class="inputrow"><select id="ded"><option value="0" selected>選んでください</option>
+          <option value="1.0">1.0％（2021年までに入居）</option>
           <option value="0.7">0.7％（2022年以降に入居）</option>
           <option value="0">受けていない</option>
         </select></div>
@@ -454,7 +454,7 @@ footer strong{color:var(--muted)}
       </div>
       <div class="field">
         <label for="dedend">住宅ローン控除が受けられる最後の年</label>
-        <div class="inputrow"><input id="dedend" type="number" step="1" value="2027"><span class="unit">年分</span></div>
+        <div class="inputrow"><input id="dedend" type="number" step="1" value="" placeholder="例 2027"><span class="unit">年分</span></div>
         <span class="hint">入居した年から10年目、または13年目</span>
       </div>
 
@@ -547,8 +547,8 @@ footer strong{color:var(--muted)}
       <div class="field wide">
         <label for="lump">③ 1回だけ、まとまった額を入れる<span class="rowtag" id="tagLump"></span></label>
         <div class="inputrow">
-          <input id="lumpY" type="number" step="1" value="2028"><span class="unit">年</span>
-          <input id="lumpM" type="number" step="1" min="1" max="12" value="1"><span class="unit">月に</span>
+          <input id="lumpY" type="number" step="1" value="" placeholder="例 2028"><span class="unit">年</span>
+          <input id="lumpM" type="number" step="1" min="1" max="12" value="" placeholder="例 1"><span class="unit">月に</span>
           <input id="lump" class="amt" type="number" step="10000" value="0"><span class="unit">円</span>
         </div>
         <span class="hint">貯金から一度に入れる分。0なら使いません</span>
@@ -662,8 +662,8 @@ footer strong{color:var(--muted)}
       <div class="field">
         <label for="goalY">完済したい時期</label>
         <div class="inputrow">
-          <input id="goalY" type="number" step="1" value="2036"><span class="unit">年</span>
-          <input id="goalM" type="number" step="1" min="1" max="12" value="9"><span class="unit">月</span>
+          <input id="goalY" type="number" step="1" value="" placeholder="例 2036"><span class="unit">年</span>
+          <input id="goalM" type="number" step="1" min="1" max="12" value="" placeholder="例 9"><span class="unit">月</span>
         </div>
         <span class="hint">今から10年なら、10年後の同じ月を入れてください</span>
       </div>
@@ -1039,6 +1039,17 @@ footer strong{color:var(--muted)}
       rate2: num(el.rate2.value) / 100,
       dedCap: Math.max(0, num(el.dedCap.value))
     };
+    if (!el.bal.value.trim() || !el.pay.value.trim() || !el.rate.value.trim()){
+      var vd = document.getElementById("verdict");
+      if (vd) vd.className = "card verdict";
+      document.getElementById("chipTxt").textContent = "入力まち";
+      document.getElementById("vHead").textContent = "上の欄に、ご自分の数字を入れてください。";
+      document.getElementById("vSub").textContent = "残高・金利・毎月の返済額の3つが入ると、判定が出ます。入れた数字はどこにも保存されません。";
+      ["nowLine","cmp","cmpLead","miles"].forEach(function(id){
+        var e = document.getElementById(id); if (e) e.innerHTML = "";
+      });
+      return;
+    }
     if (o.bal <= 0 || o.pay <= 0 || o.rate < 0) return;
     if (o.pay <= o.bal * o.rate / 12){
       document.getElementById("verdict").className = "card verdict even";
