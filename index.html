@@ -415,6 +415,26 @@ footer strong{color:var(--muted)}
   .verdict-bd{padding:20px 18px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* 今月の内訳 */
+.group.s{border-color:#6B4E3D}
+.group.s .group-hd{background:#6B4E3D}
+.group.s .card{margin:20px}
+.splithd{font-size:15px;color:#555;margin-bottom:14px}
+.splithd b{font-size:22px;color:#111}
+.splitrow{margin:0 0 16px}
+.splitlabel{font-size:14px;font-weight:700;color:#444;margin-bottom:6px}
+.splitrow.up .splitlabel{color:#C0392B}
+.bar{display:flex;height:26px;border-radius:6px;overflow:hidden;background:#EEE}
+.bi{background:#E2231A}
+.bp{background:#2E7D5B}
+.splitnums{display:flex;justify-content:space-between;margin-top:7px;font-size:14px;color:#444;gap:12px;flex-wrap:wrap}
+.splitnums b{font-size:19px;color:#111;margin-left:4px}
+.splitnums .ni b{color:#C0392B}
+.splitnums .np b{color:#1E6B4A}
+.splitdiff{margin:12px 0 0;font-size:15px;line-height:1.7;color:#333;
+ background:#FFF6E5;border-left:5px solid #F2C94C;padding:11px 14px;border-radius:5px}
+@media(max-width:560px){.splitnums{flex-direction:column;gap:4px}}
 </style>
 
 </head>
@@ -506,6 +526,18 @@ footer strong{color:var(--muted)}
         </div>
       </div>
     </details>
+  </div>
+</section>
+
+<section class="group s" id="splitBox" style="display:none">
+  <div class="group-hd">
+    <span class="t">今月の内訳｜払ったお金は、どこへ行く？</span>
+    <span class="d">毎月の返済額のうち、いくらが銀行に払う利息で、いくらがローンの元金に充てられるか。金利が上がると、払う額は同じでも、この内訳が入れ替わります。</span>
+  </div>
+  <div class="card" style="padding:16px 18px">
+    <div id="splitNow"></div>
+    <div id="splitUp"></div>
+    <p class="note" style="margin-top:12px">残高 × 金利 ÷ 12 で出した、今月ぶんの概算です。翌月からは残高が減るぶん、利息も少しずつ小さくなります。</p>
   </div>
 </section>
 
@@ -1014,6 +1046,47 @@ footer strong{color:var(--muted)}
     g.beginPath(); g.arc(ex, ey, 4.5, 0, Math.PI * 2); g.fill();
   }
 
+  // ── 今月の内訳（利息と元金）を出す
+  function showSplit(o){
+    var box = document.getElementById("splitBox");
+    if (!box) return;
+    if (!(o.bal > 0 && o.pay > 0 && o.rate >= 0)){ box.style.display = "none"; return; }
+    var i1 = o.bal * o.rate / 12;
+    var p1 = o.pay - i1;
+    if (p1 <= 0){ box.style.display = "none"; return; }
+    box.style.display = "";
+    function block(label, rate, i, p, cls){
+      return '<div class="splitrow' + (cls ? " " + cls : "") + '">'
+        + '<div class="splitlabel">' + label + '</div>'
+        + '<div class="splitbars">'
+        +   '<div class="bar"><span class="bi" style="width:' + (i / o.pay * 100).toFixed(1) + '%"></span>'
+        +   '<span class="bp" style="width:' + (p / o.pay * 100).toFixed(1) + '%"></span></div>'
+        +   '<div class="splitnums"><span class="ni">銀行に払う利息 <b>' + yen(i) + '</b></span>'
+        +   '<span class="np">ローンが減る分 <b>' + yen(p) + '</b></span></div>'
+        + '</div></div>';
+    }
+    document.getElementById("splitNow").innerHTML =
+      '<div class="splithd">毎月の返済額 <b>' + yen(o.pay) + '</b></div>'
+      + block("いまの金利 " + (o.rate * 100).toFixed(2) + "％", o.rate, i1, p1);
+
+    var up = document.getElementById("splitUp");
+    var r2 = o.rate2;
+    if (r2 > o.rate){
+      var i2 = o.bal * r2 / 12;
+      var p2 = o.pay - i2;
+      if (p2 > 0){
+        up.innerHTML = block((r2 * 100).toFixed(2) + "％ になったら", r2, i2, p2, "up")
+          + '<p class="splitdiff">払う金額は <b>1円も変わらない</b> のに、'
+          + 'ローンが減るスピードだけが <b>毎月 ' + yen(p1 - p2) + '</b> おそくなります。</p>';
+      } else {
+        up.innerHTML = '<p class="splitdiff">その金利だと、毎月の返済額では利息すら払えません。</p>';
+      }
+    } else {
+      up.innerHTML = '<p class="note" style="margin-top:10px">「詳しく設定する（控除の上限・金利が上がったら）」で'
+        + '<strong>上がったあとの金利</strong>を入れると、内訳がどう入れ替わるかも出ます。</p>';
+    }
+  }
+
   function render(){
     var o = {
       bal: num(el.bal.value),
@@ -1039,7 +1112,9 @@ footer strong{color:var(--muted)}
       rate2: num(el.rate2.value) / 100,
       dedCap: Math.max(0, num(el.dedCap.value))
     };
+    showSplit(o);
     if (!el.bal.value.trim() || !el.pay.value.trim() || !el.rate.value.trim()){
+      var sb = document.getElementById("splitBox"); if (sb) sb.style.display = "none";
       var vd = document.getElementById("verdict");
       if (vd) vd.className = "card verdict";
       document.getElementById("chipTxt").textContent = "入力まち";
