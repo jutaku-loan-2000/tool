@@ -1160,7 +1160,7 @@ footer strong{color:var(--muted)}
         if (over > 0){
           txt += "<div class=\"gap\">契約の最終返済日は <b>" + ey + "年" + em + "月</b>。"
             + "いまの返済額のままだと <b class=\"ng\">" + durTxt(over) + " 足りません</b>。"
-            + "<span class=\"cap\">終わりの日は動きません。足りない分は5年ごとの見直しで<b>返済額が上がって</b>調整されます（しわ寄せ）。上の年月は、その値上げがない場合の数字です。</span>";
+            + "<span class=\"cap\">上の年月は、いまの返済額がずっと変わらない前提で出した数字です。<br>変動金利で、返済額の見直しがある銀行なら、足りない分は見直しのときに<b>返済額が上がって</b>調整されます。見直しの周期や上限（5年ルール・125％ルール）は<b>銀行によって違います</b>。ご自分がどうなるかは、返済予定表か契約書で確認してください。</span>";
 
           var ry = Math.round(num(document.getElementById("revY").value));
           var rm = Math.round(num(document.getElementById("revM").value));
@@ -1179,7 +1179,7 @@ footer strong{color:var(--muted)}
                 + "<tr><td>新しい返済額</td><td><b>" + yen(np) + "</b></td><td class=\"up\">"
                 + (np > o.pay ? "いまより +" + yen(np - o.pay) : "いまより " + yen(np - o.pay)) + "</td></tr>"
                 + "</table>"
-                + "<span class=\"cap\">金利 " + (o.rate*100).toFixed(2) + "％ が続いた場合。見直しには<b>「前回の1.25倍まで」</b>という決まりもあります（上限 " + yen(cap) + "）。"
+                + "<span class=\"cap\">金利 " + (o.rate*100).toFixed(2) + "％ が続いた場合。銀行によっては見直しに<b>「前回の1.25倍まで」</b>という上限があります（その場合 " + yen(cap) + " まで）。"
                 + (np > cap ? "<b class=\"ng\">この計算は上限を超えているので、実際は上限で止まり、残った分はさらに後ろへ繰り延べられます。</b>" : "")
                 + "</span></div>";
             }
